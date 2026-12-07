@@ -1,0 +1,19 @@
+title: AntiVirtual
+description: 開発の記録、音楽、Linux、AI、そして日々の実験。
+url: https://antivartual-cpu.github.io
+baseurl: /blog
+lang: ja
+timezone: Asia/Tokyo
+markdown: kramdown
+permalink: /articles/:year/:month/:day/:title/
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+defaults:
+  - scope:
+      path: ''
+      type: posts
+    values:
+      layout: post
+      lang: ja
+exclude: [README.md]

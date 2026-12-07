@@ -1,0 +1,18 @@
+---
+layout: default
+---
+<article class="post"><a class="meta" href="{{ '/' | relative_url }}">← ALL ARTICLES</a><div class="posthead"><p class="meta">{{ page.date | date: '%Y.%m.%d' }} / {{ page.categories | join: ' / ' | escape }} / {{ page.lang | upcase }}</p><h1>{{ page.title | escape }}</h1>{% if page.description %}<p class="muted">{{ page.description | escape }}</p>{% endif %}</div>{% if page.image %}<img class="cover" src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: page.title | escape }}">{% endif %}<div class="prose">{{ content }}</div></article>
+<section class="comments"><h2>COMMENTS / コメント</h2><p class="muted">コメントにはGitHubアカウントが必要です。</p><script src="https://giscus.app/client.js"
+ data-repo="antivartual-cpu/blog"
+ data-repo-id="R_kgDOWKLHCg"
+ data-category="Announcements"
+ data-category-id="DIC_kwDOWKLHCs4DM4yl"
+ data-mapping="pathname"
+ data-strict="1"
+ data-reactions-enabled="1"
+ data-emit-metadata="0"
+ data-input-position="top"
+ data-theme="dark"
+ data-lang="{{ page.lang | default: 'ja' }}"
+ data-loading="lazy"
+ crossorigin="anonymous" async></script><noscript>コメント欄の表示にはJavaScriptが必要です。</noscript></section>
