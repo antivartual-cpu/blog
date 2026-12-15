@@ -1,0 +1,5 @@
+/vendor/bundle/
+/.bundle/
+/_site/
+/.jekyll-cache/
+__pycache__/

@@ -1,0 +1,43 @@
+available:
+- en
+- ja
+- ko
+- zh-Hans
+- zh-Hant
+- de
+- fr
+- es
+- it
+- pt
+- ru
+- uk
+- pl
+- nl
+- tr
+- ar
+- hi
+- th
+- vi
+- id
+planned: []
+direction:
+  en: ltr
+  ja: ltr
+  ko: ltr
+  zh-Hans: ltr
+  zh-Hant: ltr
+  de: ltr
+  fr: ltr
+  es: ltr
+  it: ltr
+  pt: ltr
+  ru: ltr
+  uk: ltr
+  pl: ltr
+  nl: ltr
+  tr: ltr
+  ar: rtl
+  hi: ltr
+  th: ltr
+  vi: ltr
+  id: ltr

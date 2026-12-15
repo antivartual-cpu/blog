@@ -1,18 +1,20 @@
 ---
 layout: default
 ---
-<article class="post"><a class="meta" href="{{ '/' | relative_url }}">← ALL ARTICLES</a><div class="posthead"><p class="meta">{{ page.date | date: '%Y.%m.%d' }} / {{ page.categories | join: ' / ' | escape }} / {{ page.lang | upcase }}</p><h1>{{ page.title | escape }}</h1>{% if page.description %}<p class="muted">{{ page.description | escape }}</p>{% endif %}</div>{% if page.image %}<img class="cover" src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: page.title | escape }}">{% endif %}<div class="prose">{{ content }}</div></article>
-<section class="comments"><h2>COMMENTS / コメント</h2><p class="muted">コメントにはGitHubアカウントが必要です。</p><script src="https://giscus.app/client.js"
- data-repo="antivartual-cpu/blog"
- data-repo-id="R_kgDOWKLHCg"
- data-category="Announcements"
- data-category-id="DIC_kwDOWKLHCs4DM4yl"
- data-mapping="pathname"
- data-strict="1"
- data-reactions-enabled="1"
- data-emit-metadata="0"
- data-input-position="top"
- data-theme="dark"
- data-lang="{{ page.lang | default: 'ja' }}"
- data-loading="lazy"
- crossorigin="anonymous" async></script><noscript>コメント欄の表示にはJavaScriptが必要です。</noscript></section>
+<article class="post" lang="en" dir="ltr" data-article-id="{{ page.article_id | escape }}" data-source-sha256="{{ page.translation_source_sha256 | escape }}" data-translation-map="{{ page.translation_files | jsonify | escape }}">
+  <a class="meta" href="{{ '/' | relative_url }}" data-i18n="all_articles">← ALL ARTICLES</a>
+  <header class="posthead">
+    <p class="meta"><time datetime="{{ page.date | date_to_xmlschema }}" data-date="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y.%m.%d' }}</time> / <span class="post-categories">{% for id in page.categories %}{% assign category = site.data.categories | where: 'id', id | first %}{% unless category %}{% for parent in site.data.categories %}{% assign category = parent.children | where: 'id', id | first %}{% if category %}{% break %}{% endif %}{% endfor %}{% endunless %}{% if category %}<a class="category-tag" href="{{ '/' | relative_url }}?category={{ id | uri_escape }}" data-category-id="{{ id | escape }}" data-category-label-en="{{ category.label.en | escape }}" data-category-label-ja="{{ category.label.ja | escape }}">{{ category.label.en }}</a>{% unless forloop.last %} / {% endunless %}{% endif %}{% endfor %}</span></p>
+    <h1 data-article-title>{{ page.title | escape }}</h1>
+    {% if page.description %}<p class="muted" data-article-description>{{ page.description | escape }}</p>{% endif %}
+  </header>
+  {% if page.image %}<img class="cover" src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: page.title | escape }}"{% if page.image_width and page.image_height %} width="{{ page.image_width | escape }}" height="{{ page.image_height | escape }}"{% endif %} data-image-alt>{% endif %}
+  <div class="prose" data-article-body>{{ content }}</div>
+</article>
+<section class="comments" id="comments" aria-labelledby="comments-title">
+  <h2 id="comments-title" data-i18n="comments">COMMENTS</h2>
+  <p class="muted" data-i18n="comments_account">A GitHub account is required to comment.</p>
+  <div class="giscus-slot" data-giscus="true" data-term="{{ page.discussion_term | default: page.article_id | escape }}" data-repo="antivartual-cpu/blog" data-repo-id="R_kgDOWKLHCg" data-category="Announcements" data-category-id="DIC_kwDOWKLHCs4DM4yl"></div>
+  {% if page.archived_discussion_url %}  <p class="muted"><a href="{{ page.archived_discussion_url | escape }}" data-i18n="legacy_discussion_link">Open the archived Japanese discussion ↗</a></p>{% endif %}
+  <noscript>Comments require JavaScript.</noscript>
+</section>

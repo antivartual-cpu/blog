@@ -1,0 +1,45 @@
+- id: software
+  label:
+    en: SOFTWARE
+    ja: ソフトウェア
+  children:
+    - id: mobile-apps
+      label:
+        en: MOBILE APPS
+        ja: モバイルアプリ
+      children: []
+- id: linux-os
+  label:
+    en: LINUX / OS
+    ja: Linux / OS
+  children: []
+- id: ai
+  label:
+    en: AI
+    ja: AI
+  children: []
+- id: music-dtm
+  label:
+    en: MUSIC / DTM
+    ja: 音楽 / DTM
+  children: []
+- id: 3d-video
+  label:
+    en: 3D / VIDEO
+    ja: 3D / 映像
+  children: []
+- id: hardware
+  label:
+    en: HARDWARE
+    ja: ハードウェア
+  children: []
+- id: experiment
+  label:
+    en: EXPERIMENT
+    ja: 実験
+  children: []
+- id: column
+  label:
+    en: COLUMN
+    ja: コラム
+  children: []

@@ -1,0 +1,11 @@
+---
+layout: default
+---
+<section class="legacy-notice" data-legacy-target="{{ page.legacy_target | relative_url }}">
+  <p class="meta" data-i18n="legacy_heading">Archived article address</p>
+  <h1>{{ page.title | escape }}</h1>
+  <p>{{ page.description | escape }}</p>
+  <p><a class="meta" href="{{ page.legacy_target | relative_url }}" data-i18n="continue_article">Continue to the current article ↗</a></p>
+  <p class="muted" data-i18n="legacy_discussion_note">This archived URL preserves the previous discussion link.</p>
+  <p><a href="{{ page.legacy_discussion_url }}" data-i18n="legacy_discussion_link">Open the archived discussion ↗</a></p>
+</section>

@@ -3,8 +3,10 @@ layout: default
 title: About
 permalink: /about/
 ---
-# About AntiVirtual
+<h1 data-i18n="about_title">About AntiVirtual</h1>
 
-ソフトウェア開発、音楽制作、Linux、AIなどに関する記録を掲載する個人開発ブログです。
+<p data-i18n="about_text">A personal blog about software development, music production, Linux, AI, and independent experiments.</p>
+
+[GitHub](https://github.com/antivartual-cpu)
 
 [GitHub](https://github.com/antivartual-cpu)

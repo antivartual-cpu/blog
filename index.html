@@ -1,6 +1,44 @@
 ---
 layout: default
-title: Blog
+title: AntiVirtual Blog
+description: Software, Linux, AI, music, and independent experiments.
 ---
-<section class="hero"><p class="meta">INDEPENDENT DEVELOPER BLOG</p><h1>Software.<br>Sound. <span>Experiments.</span></h1><p class="muted">開発の記録、音楽、Linux、AI、そして日々の実験。</p></section>
-<section><div class="section-head"><h2>ARTICLES / 記事一覧</h2><span class="meta">{{ site.posts.size }} POSTS</span></div>{% if site.posts.size > 0 %}<div class="filters"><label>SEARCH<input id="search" type="search" placeholder="記事を検索"></label><label>CATEGORY<select id="category"><option value="">すべて</option>{% assign cats = site.categories | sort %}{% for cat in cats %}<option value="{{ cat[0] | escape }}">{{ cat[0] | escape }}</option>{% endfor %}</select></label></div><div id="articles">{% for post in site.posts %}<article class="entry" data-categories="{{ post.categories | jsonify | escape }}"><a class="thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">{% if post.image %}<img src="{{ post.image | relative_url }}" alt="" loading="lazy">{% else %}[ {{ post.categories.first | default: 'LOG' | upcase | escape }} ]{% endif %}</a><div><p class="meta">{{ post.date | date: '%Y.%m.%d' }} / {{ post.categories | join: ' / ' | escape }} / {{ post.lang | upcase }}</p><h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3><p class="muted">{{ post.description | default: post.excerpt | strip_html | truncate: 150 | escape }}</p><a class="meta" href="{{ post.url | relative_url }}">READ ARTICLE ↗</a></div></article>{% endfor %}</div><p id="no-results" hidden>該当する記事がありません。</p><script src="{{ '/assets/js/search.js' | relative_url }}" defer></script>{% else %}<div class="empty"><span class="meta">STATUS / ONLINE</span><p>最初の記事を準備中です。</p></div>{% endif %}</section>
+<section class="hero">
+  <p class="meta" data-i18n="eyebrow">INDEPENDENT DEVELOPER BLOG</p>
+  <h1><span data-i18n="hero_first">Software.</span><br><span data-i18n="hero_second">Sound.</span> <span class="accent" data-i18n="hero_emphasis">Experiments.</span></h1>
+  <p class="muted" data-i18n="hero_description">Notes on software, music, Linux, AI, and everyday experiments.</p>
+</section>
+<nav class="category-nav" aria-label="Article categories" data-i18n-aria-label="article_categories">
+  <a class="category-link" href="{{ '/' | relative_url }}" data-category="" data-i18n="all">ALL</a>
+  {% for category in site.data.categories %}
+    <div class="category-group">
+      <a class="category-link" href="{{ '/' | relative_url }}?category={{ category.id | uri_escape }}" data-category="{{ category.id | escape }}" data-category-id="{{ category.id | escape }}" data-category-children="{{ category.children | map: 'id' | jsonify | escape }}" data-category-label-en="{{ category.label.en | escape }}" data-category-label-ja="{{ category.label.ja | escape }}">{{ category.label.en | escape }}</a>
+      {% for child in category.children %}
+        <a class="category-link category-child" href="{{ '/' | relative_url }}?category={{ child.id | uri_escape }}" data-category="{{ child.id | escape }}" data-category-id="{{ child.id | escape }}" data-category-label-en="{{ child.label.en | escape }}" data-category-label-ja="{{ child.label.ja | escape }}">{{ child.label.en | escape }}</a>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</nav>
+<section>
+  <div class="section-head"><h2 data-i18n="articles">ARTICLES</h2><span class="meta"><span data-i18n-count="{{ site.posts.size }}">{{ site.posts.size }}</span> <span data-i18n="articles">ARTICLES</span></span></div>
+  {% if site.posts.size > 0 %}
+    <div class="filters"><label for="search" data-i18n="search">SEARCH</label><input id="search" type="search" placeholder="Search articles" data-i18n-placeholder="search_placeholder"></div>
+    <div id="articles">
+      {% for post in site.posts %}
+        <article class="entry" data-categories="{{ post.categories | jsonify | escape }}" data-article-id="{{ post.article_id | escape }}" data-source-sha256="{{ post.translation_source_sha256 | escape }}" data-translation-map="{{ post.translation_files | jsonify | escape }}">
+          <a class="thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">{% if post.image %}<img src="{{ post.image | relative_url }}" alt="" loading="lazy" decoding="async">{% else %}[ {{ post.categories.first | default: 'LOG' | upcase | escape }} ]{% endif %}</a>
+          <div>
+            <p class="meta"><time datetime="{{ post.date | date_to_xmlschema }}" data-date="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y.%m.%d' }}</time> / <span class="entry-categories">{% for id in post.categories %}{% assign category = site.data.categories | where: 'id', id | first %}{% unless category %}{% for parent in site.data.categories %}{% assign category = parent.children | where: 'id', id | first %}{% if category %}{% break %}{% endif %}{% endfor %}{% endunless %}{% if category %}<a class="category-tag" href="{{ '/' | relative_url }}?category={{ id | uri_escape }}" data-category-id="{{ id | escape }}" data-category-label-en="{{ category.label.en | escape }}" data-category-label-ja="{{ category.label.ja | escape }}">{{ category.label.en }}</a>{% unless forloop.last %} / {% endunless %}{% endif %}{% endfor %}</span></p>
+            <h3><a href="{{ post.url | relative_url }}" data-article-title>{{ post.title | escape }}</a></h3>
+            <p class="muted" data-article-description>{{ post.description | default: post.excerpt | strip_html | truncate: 150 | escape }}</p>
+            <a class="meta" href="{{ post.url | relative_url }}" data-i18n="read_article">READ ARTICLE ↗</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    <p id="no-results" hidden data-i18n="no_results">No matching articles.</p>
+    <script src="{{ '/assets/js/search.js' | relative_url }}" defer></script>
+  {% else %}
+    <div class="empty"><span class="meta">STATUS / ONLINE</span><p data-i18n="empty">The first article is being prepared.</p></div>
+  {% endif %}
+</section>

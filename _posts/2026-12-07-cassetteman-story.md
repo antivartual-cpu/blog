@@ -1,10 +1,37 @@
 ---
 layout: post
+article_id: cassetteman-story
+permalink: /posts/cassetteman-story/
 title: "AI Was Not Magic: The Story Behind CASSETTEMAN"
 date: 2026-12-07 00:00:00 +0900
 lang: en
-categories: [Development Journal]
+categories: [software, mobile-apps, ai, column]
 description: "The story of CASSETTEMAN: vintage cassette players, failed experiments, the reality of AI-assisted independent development, and memories rediscovered through sound."
+image_alt: "CASSETTEMAN development story"
+translation_files:
+  ja: /assets/i18n/ja/posts/cassetteman-story.json
+  zh-Hans: /assets/i18n/zh-Hans/posts/cassetteman-story.json
+  zh-Hant: /assets/i18n/zh-Hant/posts/cassetteman-story.json
+  ko: /assets/i18n/ko/posts/cassetteman-story.json
+  de: /assets/i18n/de/posts/cassetteman-story.json
+  fr: /assets/i18n/fr/posts/cassetteman-story.json
+  es: /assets/i18n/es/posts/cassetteman-story.json
+  it: /assets/i18n/it/posts/cassetteman-story.json
+  pt: /assets/i18n/pt/posts/cassetteman-story.json
+  ru: /assets/i18n/ru/posts/cassetteman-story.json
+  uk: /assets/i18n/uk/posts/cassetteman-story.json
+  pl: /assets/i18n/pl/posts/cassetteman-story.json
+  nl: /assets/i18n/nl/posts/cassetteman-story.json
+  tr: /assets/i18n/tr/posts/cassetteman-story.json
+  ar: /assets/i18n/ar/posts/cassetteman-story.json
+  hi: /assets/i18n/hi/posts/cassetteman-story.json
+  th: /assets/i18n/th/posts/cassetteman-story.json
+  vi: /assets/i18n/vi/posts/cassetteman-story.json
+  id: /assets/i18n/id/posts/cassetteman-story.json
+discussion_term: /blog/articles/2026/12/07/cassetteman-story-en/
+archived_discussion_url: https://github.com/antivartual-cpu/blog/discussions?discussions_q=%2Fblog%2Farticles%2F2026%2F12%2F07%2Fcassetteman-story-ja%2F
+translation_version: 1
+translation_source_sha256: ef7a4ca449034ab5ddefafeefd5e70113302e8c1a09f0d93c0d2264129ab6775
 ---
 
 **AntiVirtual / Development Journal #001**
