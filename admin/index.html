@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' __CMS_API__; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>AntiVirtual CMS</title>
+  <link rel="stylesheet" href="cms.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">[ AntiVirtual_ ]</a>
+    <nav id="nav" hidden>
+      <button type="button" data-nav="list">記事</button>
+      <button type="button" data-nav="pages">固定ページ</button>
+      <button type="button" data-nav="categories">カテゴリー</button>
+      <button type="button" id="logout">ログアウト</button>
+    </nav>
+  </header>
+
+  <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+
+  <main>
+    <section id="view-setup" class="card narrow" hidden>
+      <h1>設定が必要です</h1>
+      <p>CMS APIのURLがまだ設定されていません。リポジトリの <code>cloudflare/README.md</code> の手順で設定してください。</p>
+    </section>
+
+    <section id="view-login" class="card narrow" hidden>
+      <h1>CMS ログイン</h1>
+      <p>ブログの所有者のGitHubアカウントだけが利用できます。</p>
+      <button type="button" id="login" class="primary">GitHubでログイン</button>
+    </section>
+
+    <section id="view-list" hidden>
+      <div class="bar">
+        <h1>ダッシュボード</h1>
+        <button type="button" id="new-article" class="primary">新規記事</button>
+      </div>
+      <p id="deploy" class="muted"></p>
+      <div class="stats" role="group" aria-label="状態で絞り込み">
+        <button type="button" data-filter="all" aria-pressed="true"><strong id="count-all">–</strong>すべて</button>
+        <button type="button" data-filter="published" aria-pressed="false"><strong id="count-published">–</strong>公開</button>
+        <button type="button" data-filter="draft" aria-pressed="false"><strong id="count-draft">–</strong>下書き</button>
+        <button type="button" data-filter="scheduled" aria-pressed="false"><strong id="count-scheduled">–</strong>予約</button>
+      </div>
+      <label class="field">検索<input id="search" type="search" placeholder="タイトル・タグ・ID"></label>
+      <ul id="articles" class="rows"></ul>
+    </section>
+
+    <section id="view-editor" hidden>
+      <div class="bar">
+        <button type="button" id="back">← 一覧</button>
+        <h1 id="editor-heading">新規記事</h1>
+        <span id="editor-state" class="badge"></span>
+      </div>
+      <div id="restore" class="card warn" hidden>
+        <span>この端末に未保存の編集内容があります。</span>
+        <button type="button" id="restore-yes">復元する</button>
+        <button type="button" id="restore-no">破棄する</button>
+      </div>
+      <form id="article-form" novalidate>
+        <label class="field">タイトル<input id="f-title" maxlength="160" autocomplete="off"></label>
+        <details id="meta" class="card">
+          <summary>公開設定・URL・カテゴリー・アイキャッチ</summary>
+          <div class="grid">
+            <label class="field">公開日時（日本時間）<input id="f-date" type="datetime-local"></label>
+            <label class="field">言語<select id="f-lang"><option value="en">English</option><option value="ja">日本語</option></select></label>
+            <label class="field">記事ID<input id="f-id" maxlength="80" autocapitalize="none" spellcheck="false"></label>
+            <label class="field">パーマリンク<input id="f-permalink" maxlength="150" autocapitalize="none" spellcheck="false"></label>
+          </div>
+          <fieldset><legend>カテゴリー</legend><div id="f-categories" class="checks"></div></fieldset>
+          <label class="field">タグ（カンマ区切り）<input id="f-tags"></label>
+          <label class="field">概要<textarea id="f-description" maxlength="300" rows="2"></textarea></label>
+          <label class="field">アイキャッチ画像<input id="f-image" placeholder="/assets/images/…" autocapitalize="none" spellcheck="false"></label>
+          <label class="field">画像の代替テキスト<input id="f-imageAlt" maxlength="200"></label>
+          <label class="button">アイキャッチをアップロード<input id="cover-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+          <img id="cover-preview" alt="アイキャッチのプレビュー" hidden>
+        </details>
+
+        <div class="toolbar" role="toolbar" aria-label="Markdown">
+          <button type="button" data-md="bold" title="太字">B</button>
+          <button type="button" data-md="italic" title="斜体"><i>I</i></button>
+          <button type="button" data-md="heading" title="見出し">H2</button>
+          <button type="button" data-md="link" title="リンク">リンク</button>
+          <button type="button" data-md="quote" title="引用">引用</button>
+          <button type="button" data-md="list" title="箇条書き">・リスト</button>
+          <button type="button" data-md="code" title="コード">コード</button>
+          <label class="button">画像<input id="body-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+          <span class="tabs">
+            <button type="button" id="tab-write" aria-pressed="true">書く</button>
+            <button type="button" id="tab-preview" aria-pressed="false">プレビュー</button>
+          </span>
+        </div>
+        <div id="panes" class="panes" data-tab="write">
+          <label class="pane-write"><span class="sr">本文（Markdown）</span><textarea id="f-body" spellcheck="false" placeholder="Markdownで本文を書く"></textarea></label>
+          <div id="live" class="pane-preview prose" aria-label="ライブプレビュー"></div>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="delete" class="danger" hidden>削除</button>
+          <button type="button" id="final">公開イメージ</button>
+          <button type="button" id="save-draft">下書き保存</button>
+          <button type="button" id="save-scheduled">予約公開</button>
+          <button type="button" id="save-published" class="primary">公開</button>
+        </div>
+      </form>
+
+      <details id="translations" class="card" hidden>
+        <summary>翻訳</summary>
+        <p class="muted" id="translation-note"></p>
+        <label class="field">言語<select id="t-lang"></select></label>
+        <label class="field">翻訳タイトル<input id="t-title" maxlength="160"></label>
+        <label class="field">翻訳概要<input id="t-description" maxlength="300"></label>
+        <label class="field">画像の代替テキスト<input id="t-imageAlt" maxlength="200"></label>
+        <label class="field">翻訳本文（Markdown）<textarea id="t-body" rows="10"></textarea></label>
+        <button type="button" id="t-save">翻訳を保存</button>
+      </details>
+    </section>
+
+    <section id="view-pages" hidden>
+      <div class="bar"><h1>固定ページ</h1><button type="button" id="new-page" class="primary">新規ページ</button></div>
+      <ul id="pages" class="rows"></ul>
+      <form id="page-form" class="card" hidden novalidate>
+        <label class="field">ページID（URL）<input id="p-slug" autocapitalize="none" spellcheck="false"></label>
+        <label class="field">タイトル<input id="p-title" maxlength="160"></label>
+        <label class="field">本文（Markdown）<textarea id="p-body" rows="14"></textarea></label>
+        <div class="actions"><button type="button" id="p-cancel">閉じる</button><button type="button" id="p-save" class="primary">保存して公開</button></div>
+      </form>
+    </section>
+
+    <section id="view-categories" hidden>
+      <div class="bar"><h1>カテゴリー</h1></div>
+      <ul id="categories" class="rows"></ul>
+      <form id="category-form" class="card" novalidate>
+        <label class="field">ID（英小文字）<input id="c-id" autocapitalize="none"></label>
+        <label class="field">英語名<input id="c-en"></label>
+        <label class="field">日本語名<input id="c-ja"></label>
+        <button type="button" id="c-add">追加</button>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="final-dialog">
+    <div class="bar"><strong>公開イメージ（実際の表示と細部が異なる場合があります）</strong><button type="button" id="final-close">閉じる</button></div>
+    <iframe id="final-frame" title="公開イメージ" sandbox="allow-same-origin"></iframe>
+  </dialog>
+
+  <script src="vendor/marked.js"></script>
+  <script src="vendor/purify.js"></script>
+  <script src="config.js"></script>
+  <script src="cms.js"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-<article class="post" lang="en" dir="ltr" data-article-id="{{ page.article_id | escape }}" data-source-sha256="{{ page.translation_source_sha256 | escape }}" data-translation-map="{{ page.translation_files | jsonify | escape }}">
+<article class="post" lang="{{ page.lang | default: 'en' | escape }}" dir="ltr" data-article-id="{{ page.article_id | escape }}" data-source-sha256="{{ page.translation_source_sha256 | escape }}" data-translation-map="{{ page.translation_files | jsonify | escape }}">
   <a class="meta" href="{{ '/' | relative_url }}" data-i18n="all_articles">← ALL ARTICLES</a>
   <header class="posthead">
     <p class="meta"><time datetime="{{ page.date | date_to_xmlschema }}" data-date="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y.%m.%d' }}</time> / <span class="post-categories">{% for id in page.categories %}{% assign category = site.data.categories | where: 'id', id | first %}{% unless category %}{% for parent in site.data.categories %}{% assign category = parent.children | where: 'id', id | first %}{% if category %}{% break %}{% endif %}{% endfor %}{% endunless %}{% if category %}<a class="category-tag" href="{{ '/' | relative_url }}?category={{ id | uri_escape }}" data-category-id="{{ id | escape }}" data-category-label-en="{{ category.label.en | escape }}" data-category-label-ja="{{ category.label.ja | escape }}">{{ category.label.en }}</a>{% unless forloop.last %} / {% endunless %}{% endif %}{% endfor %}</span></p>

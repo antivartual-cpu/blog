@@ -2,6 +2,10 @@
 
 Lightweight Jekyll blog published from `main` at `https://antivartual-cpu.github.io/blog/`.
 
+## Admin (CMS)
+
+Articles, images, fixed pages, categories and translations can be managed in the browser at `https://antivirtual-dev.github.io/blog/admin/`. Setup, security notes and tests are in [cloudflare/README.md](cloudflare/README.md). The site is built and deployed by `.github/workflows/publish-scheduled.yml`.
+
 ## Articles
 
 Each article has one editable English source in `_posts/`. Give it a permanent ID and URL:
@@ -54,7 +58,7 @@ The single-URL approach has an indexing tradeoff: crawlers that do not execute b
 
 ## Hosting and analytics
 
-The repository has no Actions workflow; the production branch observed for this repository is `main`, consistent with GitHub Pages' branch publishing. Project Pages keep the `/blog/` base path. The shared layout contains one Cloudflare Web Analytics beacon with the existing token on regular pages. Legacy transfer pages leave analytics to their destination. Cloudflare dashboard settings and real browser beacon delivery must be verified by an account owner; no public visitor counter is present.
+GitHub Pages is built and deployed by GitHub Actions from `main`. Project Pages keep the `/blog/` base path. The shared layout contains one Cloudflare Web Analytics beacon with the existing token on regular pages. Legacy transfer pages leave analytics to their destination. Cloudflare dashboard settings and real browser beacon delivery must be verified by an account owner; no public visitor counter is present.
 
 Owner-side analytics check: in Cloudflare **Web Analytics → Manage site**, confirm the registered hostname is `antivartual-cpu.github.io` (hostname only; `/blog/` is the GitHub Pages path), and compare its token with the unchanged layout token. In an administrator-controlled clean browser profile, open DevTools Network and Console, load the homepage and an article, and inspect `beacon.min.js` plus requests to `https://cloudflareinsights.com/cdn-cgi/rum`. Check the response headers for CSP and make sure the script and `cloudflareinsights.com` are not disallowed. Then check **Web Analytics** for page views and visitors after a few minutes. This verifies one clean test profile only; visitors' privacy settings and blockers remain respected.
 

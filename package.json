@@ -1,0 +1,17 @@
+{
+  "name": "antivirtual-blog-cms",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/scheduled-publishing.test.mjs tests/cms/*.test.mjs",
+    "test:e2e": "node tests/e2e/cms.e2e.mjs"
+  },
+  "dependencies": {
+    "marked": "18.4.5",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "dompurify": "3.5.2",
+    "playwright": "1.66.1"
+  }
+}
