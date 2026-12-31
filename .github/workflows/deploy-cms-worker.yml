@@ -1,0 +1,40 @@
+name: Deploy AntiVirtual CMS Worker
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/worker.js"
+      - "wrangler.toml"
+      - ".github/workflows/deploy-cms-worker.yml"
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy Worker and configure secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GITHUB_CLIENT_ID: ${{ secrets.CMS_GITHUB_CLIENT_ID }}
+          GITHUB_CLIENT_SECRET: ${{ secrets.CMS_GITHUB_CLIENT_SECRET }}
+          SESSION_SECRET: ${{ secrets.CMS_SESSION_SECRET }}
+          CALLBACK_URL: ${{ secrets.CMS_CALLBACK_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$GITHUB_CLIENT_ID"
+          test -n "$GITHUB_CLIENT_SECRET"
+          test -n "$SESSION_SECRET"
+          test -n "$CALLBACK_URL"
+          npx --yes wrangler@4 deploy
+          printf '%s' "$GITHUB_CLIENT_ID" | npx --yes wrangler@4 secret put GITHUB_CLIENT_ID
+          printf '%s' "$GITHUB_CLIENT_SECRET" | npx --yes wrangler@4 secret put GITHUB_CLIENT_SECRET
+          printf '%s' "$SESSION_SECRET" | npx --yes wrangler@4 secret put SESSION_SECRET
+          printf '%s' "$CALLBACK_URL" | npx --yes wrangler@4 secret put CALLBACK_URL
