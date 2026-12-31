@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Move due articles into Jekyll posts
+      - name: Test scheduled publishing\n        run: node --test tests/scheduled-publishing.test.mjs\n      - name: Move due articles into Jekyll posts
         run: node scripts/publish-scheduled.mjs
       - name: Commit scheduled publications
         run: |
