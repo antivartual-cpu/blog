@@ -166,6 +166,11 @@ export function createWorker({ fetch: fetchImpl = (...args) => fetch(...args), n
       });
       try {
         const cfg = config(env);
+        // Sign-in endpoints are reachable without a session: cap them per client.
+        if (url.pathname.startsWith('/auth/') && env.AUTH_LIMITER && request.method !== 'OPTIONS') {
+          const { success } = await env.AUTH_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+          if (!success) return json({ error: '試行回数が多すぎます。1分ほど待ってください。', code: 'rate_limited' }, 429);
+        }
         if (request.method === 'GET' && url.pathname === '/auth/login') return await login(url, cfg);
         if (request.method === 'GET' && url.pathname === '/auth/callback') return await callback(request, url, cfg);
         const isApi = url.pathname.startsWith('/api/') || url.pathname === '/auth/exchange';

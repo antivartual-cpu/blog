@@ -7,7 +7,7 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createWorker } from '../../cloudflare/worker.js';
-import { createFakeGitHub, loadRepo, TEST_ENV } from '../cms/fake-github.mjs';
+import { createFakeGitHub, FIXTURE, loadRepo, TEST_ENV } from '../cms/fake-github.mjs';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp', '.ico': 'image/x-icon', '.png': 'image/png' };
@@ -19,7 +19,7 @@ const listen = handler => new Promise(resolve => {
 
 export async function startServers() {
   const siteDir = path.resolve(root, process.env.SITE_DIR || '.');
-  const github = createFakeGitHub(loadRepo(root));
+  const github = createFakeGitHub(loadRepo(FIXTURE));
   const worker = createWorker({ fetch: github.fetch });
   const control = { offline: false };
   let env;

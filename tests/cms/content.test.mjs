@@ -4,17 +4,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { createWorker } from '../../cloudflare/worker.js';
 import { frontData, sourceDigest, splitDocument } from '../../cloudflare/src/content.js';
-import { createFakeGitHub, loadRepo, signIn } from './fake-github.mjs';
+import { createFakeGitHub, FIXTURE, loadRepo, signIn } from './fake-github.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const CASSETTE = '_posts/2026-12-07-cassetteman-story.md';
 const NEWGROUNDS = '_posts/2026-12-24-newgrounds-rediscovering-the-internet.md';
 
 async function setup() {
-  const github = createFakeGitHub(loadRepo(root));
+  const github = createFakeGitHub(loadRepo(FIXTURE));
   const client = await signIn(createWorker({ fetch: github.fetch }));
   return { github, client };
 }
@@ -26,7 +24,7 @@ const article = over => ({
 
 test('digest matches the Python tooling for the existing posts', async () => {
   for (const file of [CASSETTE, NEWGROUNDS]) {
-    const text = fs.readFileSync(path.join(root, file), 'utf8');
+    const text = fs.readFileSync(path.join(FIXTURE, file), 'utf8');
     assert.equal(await sourceDigest(text), frontData(text).translation_source_sha256, file);
   }
 });

@@ -10,3 +10,9 @@ OWNER_ID = "269621459"
 REPO = "blog"
 BRANCH = "main"
 ADMIN_URL = "https://antivirtual-dev.github.io/blog/admin/"
+
+# Limits sign-in attempts per client address.
+[[ratelimits]]
+name = "AUTH_LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }

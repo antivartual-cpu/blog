@@ -7,7 +7,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createWorker } from '../../cloudflare/worker.js';
-import { createFakeGitHub, loadRepo, signIn } from '../cms/fake-github.mjs';
+import { createFakeGitHub, FIXTURE, loadRepo, signIn } from '../cms/fake-github.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'cms-jekyll-'));
@@ -15,7 +15,17 @@ const source = path.join(work, 'source');
 const SKIP = new Set(['.git', 'node_modules', '_site', '_build_src', 'vendor', '.bundle']);
 fs.cpSync(root, source, { recursive: true, filter: from => from === root || !SKIP.has(path.basename(from)) });
 
-const github = createFakeGitHub(loadRepo(root));
+// Replace the live articles with the fixture so assertions stay stable.
+for (const dir of ['_posts', '_drafts', '_scheduled', 'pages', 'assets/i18n', '_translations']) {
+  fs.rmSync(path.join(source, dir), { recursive: true, force: true });
+}
+fs.cpSync(FIXTURE, source, { recursive: true });
+fs.mkdirSync(path.join(source, '_scheduled'), { recursive: true });
+// Interface catalogs are part of the site, not of the content fixture.
+fs.cpSync(path.join(root, 'assets/i18n'), path.join(source, 'assets/i18n'), {
+  recursive: true, filter: from => path.basename(from) !== 'posts',
+});
+const github = createFakeGitHub(loadRepo(FIXTURE));
 const client = await signIn(createWorker({ fetch: github.fetch }));
 const call = async (method, url, body) => {
   const response = await client.call(method, url, body);
