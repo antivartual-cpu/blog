@@ -1,26 +1,54 @@
-# AntiVirtual CMS Worker setup
+# AntiVirtual CMS setup
 
-GitHub Pages is static, so OAuth secrets and GitHub write access are handled by this Cloudflare Worker, not by browser JavaScript.
+The CMS is a static GitHub Pages admin interface. OAuth secrets and repository writes are handled by a Cloudflare Worker, never by browser JavaScript.
 
-## GitHub OAuth App
+## 1. Create a GitHub OAuth App
+
 GitHub → Settings → Developer settings → OAuth Apps → New OAuth App:
-- Homepage: https://antivartual-cpu.github.io/blog/
-- Callback: https://YOUR-WORKER.workers.dev/auth/callback
-- Generate and keep the Client Secret private.
 
-## Deploy Worker
-Create a Cloudflare Worker and deploy `cloudflare/worker.js`. Configure:
-- `GITHUB_CLIENT_ID` (variable)
-- `GITHUB_CLIENT_SECRET` (secret)
-- `SESSION_SECRET` (secret; generate at least 32 random bytes)
-- `CALLBACK_URL` (exact Worker URL + `/auth/callback`)
+- Homepage URL: https://antivartual-cpu.github.io/blog/
+- Authorization callback URL: https://YOUR-WORKER.workers.dev/auth/callback
 
-The Worker requests `public_repo` and verifies the GitHub login is exactly `antivartual-cpu`. It limits writes to Markdown files in `_posts/` and `_drafts/`.
+Generate a Client Secret and keep it private. The Worker requests the `public_repo` scope and only accepts the GitHub login `antivartual-cpu`.
 
-## Configure admin
-In `admin/index.html`, replace the placeholder Worker URL with your deployed Worker origin, then commit.
+## 2. Deploy the Cloudflare Worker
 
-Open https://antivartual-cpu.github.io/blog/admin/ and log in with GitHub.
+Create a Worker and deploy `cloudflare/worker.js`. Configure these variables/secrets:
 
-## Scope / limitations
-This first scaffold lists, edits, saves drafts, and publishes English Markdown articles. Image uploads, translation generation, category management, delete, and live Markdown preview are not yet implemented. The Worker and OAuth callback must be deployed and tested before use.
+- `GITHUB_CLIENT_ID` — variable
+- `GITHUB_CLIENT_SECRET` — secret
+- `SESSION_SECRET` — secret, at least 32 random bytes
+- `CALLBACK_URL` — exact Worker URL ending in `/auth/callback`
+
+No R2 bucket is required: images up to 8 MB are committed into `assets/images/` in the GitHub repository. This uses repository storage and contributes to its Git history.
+
+## 3. Configure the admin page
+
+In `admin/index.html`, replace the placeholder Worker URL with your deployed Worker origin. Commit the change to `main`.
+
+Then open https://antivartual-cpu.github.io/blog/admin/ and sign in with the repository owner's GitHub account.
+
+## Features in this branch
+
+- EasyMDE Markdown editor with preview, side-by-side mode, toolbar and fullscreen.
+- Article list, edit, publish, draft and scheduled states.
+- Image upload to the repository and Markdown insertion.
+- Per-article translations using the site's existing JSON translation schema.
+- Category listing and creation; article tags are editable as a comma-separated list.
+- Fixed-page listing, creation and editing under `pages/`.
+- Scheduled publishing: GitHub Actions checks every 15 minutes and moves due `_scheduled/*.md` files into `_posts/`.
+
+## Scheduled publishing
+
+The workflow `.github/workflows/publish-scheduled.yml` runs on GitHub Actions. It requires Actions to be enabled for the repository and the default branch to contain the workflow. The workflow uses the built-in `GITHUB_TOKEN` with `contents: write`; repository Actions settings must permit workflow write permissions.
+
+## Security and limitations
+
+- OAuth client secret and access-token exchange remain server-side.
+- Sessions are encrypted by the Worker and expire after eight hours.
+- Only the configured repository owner can use the CMS.
+- The Worker restricts file operations to approved Markdown, translation, category and image paths.
+- Image uploads are limited to PNG/JPEG/WebP/GIF and 8 MB.
+- External CDN libraries are used for the editor, Markdown preview and YAML parsing.
+- Deleting a page or category is intentionally not exposed in this first CMS version.
+- Before production use, deploy the Worker, configure the OAuth app, test login, article saves, image upload, translations and a scheduled publication end-to-end.
