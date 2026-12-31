@@ -34,7 +34,7 @@
   <title data-site-title>{{ page.title | default: site.title | escape }} · {{ site.title }}</title>
   <meta name="description" content="{{ page.description | default: site.description | escape }}" data-site-description>
   {% if page.legacy %}<meta name="robots" content="noindex,follow">{% endif %}
-  <link rel="canonical" href="{% if page.article_id %}{{ '/posts/' | append: page.article_id | append: '/' | absolute_url }}{% elsif page.legacy_target %}{{ page.legacy_target | absolute_url }}{% else %}{{ page.url | absolute_url }}{% endif %}">
+  <link rel="canonical" href="{% if page.legacy_target %}{{ page.legacy_target | absolute_url }}{% else %}{{ page.url | absolute_url }}{% endif %}">
   <link rel="icon" href="{{ '/assets/favicon.ico' | relative_url }}" sizes="any">
   {% unless page.legacy %}
   <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ '/assets/fonts/fusion-pixel/fusion-pixel-12px-monospaced-latin.subset.woff2' | relative_url }}">

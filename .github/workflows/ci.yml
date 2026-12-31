@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - run: npm ci
+      - name: Unit and API tests
+        run: npm test
+
+      - name: Jekyll build of the real site
+        run: |
+          node scripts/prepare-scheduled.mjs --source . --dest _build_src
+          BUNDLE_GEMFILE="$PWD/Gemfile" JEKYLL_ENV=production bundle exec jekyll build --source _build_src --destination _site
+          test -f _site/admin/index.html
+          test -f _site/admin/lib/marked.js
+          test -f _site/admin/lib/purify.js
+          ! grep -q '/blog/admin' _site/sitemap.xml
+          test ! -e _site/cloudflare
+          test ! -e _site/node_modules
+
+      - name: CMS output builds correctly with Jekyll
+        run: node tests/e2e/jekyll-output.mjs
+
+      - name: Browser end-to-end tests (built admin page)
+        run: |
+          npx playwright install --with-deps chromium
+          SITE_DIR=_site npm run test:e2e
+
+      - name: Worker bundles
+        run: npx --yes wrangler@4.107.0 deploy --dry-run --outdir /tmp/worker-bundle

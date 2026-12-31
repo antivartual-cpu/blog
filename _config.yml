@@ -17,7 +17,16 @@ defaults:
   values:
     layout: post
     lang: en
+- scope:
+    path: admin
+  values:
+    sitemap: false
 exclude:
+- cloudflare
+- wrangler.toml
+- package.json
+- package-lock.json
+- node_modules
 - README.md
 - _translations
 - scripts

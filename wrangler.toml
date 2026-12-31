@@ -1,0 +1,12 @@
+name = "antivirtual-cms-api"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-07-01"
+workers_dev = true
+
+# Public, non-secret settings. Secrets are set with `wrangler secret`.
+[vars]
+OWNER_LOGIN = "antivirtual-dev"
+OWNER_ID = "269621459"
+REPO = "blog"
+BRANCH = "main"
+ADMIN_URL = "https://antivirtual-dev.github.io/blog/admin/"

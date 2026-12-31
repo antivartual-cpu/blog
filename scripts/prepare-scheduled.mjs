@@ -171,6 +171,20 @@ for (const entry of entries) {
   }
 }
 
+// Translation files are public once built, so ship them only for articles
+// that are part of this build (not drafts or future scheduled articles).
+const builtIds = new Set(fs.readdirSync(postsDir).map((name) => {
+  const id = frontMatter(fs.readFileSync(path.join(postsDir, name), "utf8"))?.match(/^article_id:[ \t]*['"]?([a-z0-9-]+)/m);
+  return id ? id[1] : name.replace(/\.(md|markdown)$/i, "").replace(/^\d{4}-\d{2}-\d{2}-/, "");
+}));
+const i18nDir = path.join(destDir, "assets", "i18n");
+for (const lang of fs.existsSync(i18nDir) ? fs.readdirSync(i18nDir) : []) {
+  const dir = path.join(i18nDir, lang, "posts");
+  for (const name of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    if (!builtIds.has(name.replace(/\.json$/, ""))) fs.rmSync(path.join(dir, name));
+  }
+}
+
 const dueHash = crypto.createHash("sha256")
   .update(included.map((i) => `${i.target}:${i.contentHash}`).join("\n"))
   .digest("hex");

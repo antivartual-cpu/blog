@@ -40,12 +40,19 @@ jobs:
         with:
           node-version: 22
 
-      - name: Test scheduled publishing logic
-        run: node --test tests/scheduled-publishing.test.mjs
+      - name: Test publishing and CMS logic
+        run: |
+          npm ci --ignore-scripts
+          npm test
 
       - name: Prepare build workspace with due articles
         id: prepare
         run: node scripts/prepare-scheduled.mjs --source . --dest _build_src
+
+      - name: Configure the admin page
+        env:
+          CMS_WORKER_URL: ${{ vars.CMS_WORKER_URL }}
+        run: node scripts/configure-admin.mjs _build_src
 
       # On schedule runs, skip redeploying an unchanged site: the cache
       # key covers the commit and the exact set of due articles, so a new
@@ -57,7 +64,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .pages-deployed-marker
-          key: pages-deployed-${{ github.sha }}-${{ steps.prepare.outputs.due_hash }}
+          key: pages-deployed-${{ github.sha }}-${{ steps.prepare.outputs.due_hash }}-${{ vars.CMS_WORKER_URL }}
 
       - uses: ruby/setup-ruby@v1
         if: steps.deployed.outputs.cache-hit != 'true'
@@ -79,6 +86,13 @@ jobs:
           test -f _site/index.html
           test -f _site/feed.xml
           test -f _site/sitemap.xml
+          test -f _site/admin/index.html
+          test -f _site/admin/cms.js
+          test -f _site/admin/lib/marked.js
+          test -f _site/admin/lib/purify.js
+          if grep -q '/blog/admin' _site/sitemap.xml; then
+            echo "::error::admin pages must not be listed in the sitemap"; exit 1
+          fi
           grep -q 'https://antivirtual-dev.github.io/blog/' _site/index.html
           if grep -rq 'antivartual-cpu' _site --include='*.html'; then
             echo "::warning::Old username found in built HTML"
@@ -103,4 +117,4 @@ jobs:
         if: steps.deployed.outputs.cache-hit != 'true' && success()
         with:
           path: .pages-deployed-marker
-          key: pages-deployed-${{ github.sha }}-${{ steps.prepare.outputs.due_hash }}
+          key: pages-deployed-${{ github.sha }}-${{ steps.prepare.outputs.due_hash }}-${{ vars.CMS_WORKER_URL }}
