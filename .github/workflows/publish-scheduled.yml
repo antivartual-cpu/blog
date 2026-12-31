@@ -1,0 +1,106 @@
+name: Publish scheduled articles
+
+# Single-workflow architecture: due articles from _scheduled/ are copied
+# into a temporary build workspace, the site is built with Jekyll, and the
+# result is deployed directly with the official Pages actions. No commit
+# is pushed, so publication never depends on a GITHUB_TOKEN push
+# triggering a second workflow (which GitHub does not do).
+#
+# Requires Settings -> Pages -> Source = "GitHub Actions".
+# Until that switch is made, the deploy step fails and the existing
+# branch-based deployment keeps serving the site unchanged.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Queue deployments instead of cancelling a production deploy mid-flight.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test scheduled publishing logic
+        run: node --test tests/scheduled-publishing.test.mjs
+
+      - name: Prepare build workspace with due articles
+        id: prepare
+        run: node scripts/prepare-scheduled.mjs --source . --dest _build_src
+
+      # On schedule runs, skip redeploying an unchanged site: the cache
+      # key covers the commit and the exact set of due articles, so a new
+      # push or a newly-due article always deploys, and identical repeat
+      # runs are no-ops. A cache eviction only causes one redundant deploy.
+      - name: Check whether this exact site is already deployed
+        id: deployed
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .pages-deployed-marker
+          key: pages-deployed-${{ github.sha }}-${{ steps.prepare.outputs.due_hash }}
+
+      - uses: ruby/setup-ruby@v1
+        if: steps.deployed.outputs.cache-hit != 'true'
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: _build_src
+
+      - name: Build with Jekyll
+        if: steps.deployed.outputs.cache-hit != 'true'
+        working-directory: _build_src
+        env:
+          JEKYLL_ENV: production
+        run: bundle exec jekyll build --destination ../_site
+
+      - name: Validate build output
+        if: steps.deployed.outputs.cache-hit != 'true'
+        run: |
+          test -f _site/index.html
+          test -f _site/feed.xml
+          test -f _site/sitemap.xml
+          grep -q 'https://antivirtual-dev.github.io/blog/' _site/index.html
+          if grep -rq 'antivartual-cpu' _site --include='*.html'; then
+            echo "::warning::Old username found in built HTML"
+          fi
+          echo "Build output OK (due articles: ${{ steps.prepare.outputs.due_count }})"
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.deployed.outputs.cache-hit != 'true'
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.deployed.outputs.cache-hit != 'true'
+        uses: actions/deploy-pages@v4
+
+      - name: Record successful deployment
+        if: steps.deployed.outputs.cache-hit != 'true' && success()
+        run: echo "${{ github.sha }} ${{ steps.prepare.outputs.due_hash }}" > .pages-deployed-marker
+
+      - uses: actions/cache/save@v4
+        if: steps.deployed.outputs.cache-hit != 'true' && success()
+        with:
+          path: .pages-deployed-marker
+          key: pages-deployed-${{ github.sha }}-${{ steps.prepare.outputs.due_hash }}
