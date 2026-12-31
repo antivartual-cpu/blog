@@ -166,14 +166,15 @@
       .filter(a => filter === 'all' || a.state === filter)
       .filter(a => !query || [a.title, a.id, ...a.tags].join(' ').toLocaleLowerCase().includes(query))
       .map(a => {
+        const edit = () => run(() => openEditor(a.id));
         const info = el('div', { className: 'info' },
-          el('strong', { textContent: a.title }),
+          el('strong', {}, el('button', { type: 'button', className: 'title-link', textContent: a.title, onclick: edit })),
           el('small', { textContent: `${a.date.replace('T', ' ')} ・ ${a.categories.join(', ') || 'カテゴリーなし'} ・ ${a.permalink}${a.broken ? ' ・ 解析エラー' : ''}` }));
         const item = el('li', {}, info, el('span', { className: 'badge', textContent: STATE_LABEL[a.state] }));
         if (a.state === 'published') {
           item.append(el('a', { href: new URL(a.permalink.slice(1), siteBase).href, target: '_blank', rel: 'noopener', textContent: '表示' }));
         }
-        item.append(el('button', { type: 'button', textContent: '編集', onclick: () => run(() => openEditor(a.id)) }));
+        item.append(el('button', { type: 'button', textContent: '編集', onclick: edit }));
         return item;
       });
     $('articles').replaceChildren(...(rows.length ? rows : [el('li', { textContent: '該当する記事はありません。' })]));
