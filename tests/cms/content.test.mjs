@@ -83,7 +83,7 @@ test('creation preserves Japanese text and round-trips through YAML', async () =
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cms-yaml-'));
   fs.writeFileSync(path.join(dir, 'front.yml'), splitDocument(text).front);
   const ruby = JSON.parse(execFileSync('ruby', ['-ryaml', '-rjson', '-e',
-    'puts JSON.generate(YAML.load(File.read(ARGV[0], encoding: "utf-8")))', path.join(dir, 'front.yml')], { encoding: 'utf8' }));
+    's = File.read(ARGV[0], encoding: "utf-8"); puts JSON.generate(YAML.respond_to?(:unsafe_load) ? YAML.unsafe_load(s) : YAML.load(s))', path.join(dir, 'front.yml')], { encoding: 'utf8' }));
   assert.deepEqual(ruby.tags, ['日本語', 'yes', 'a: b']);
   assert.equal(ruby.title, data.title);
 });
