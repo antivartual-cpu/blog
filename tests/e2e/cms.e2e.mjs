@@ -51,7 +51,7 @@ const login = async page => {
 };
 const openArticle = async (page, title) => {
   await page.click('[data-nav="list"]');
-  await page.locator('#articles li', { hasText: title }).getByRole('button', { name: '編集' }).click();
+  await page.locator('#articles li', { hasText: title }).getByRole('button', { name: '編集', exact: true }).click();
   await page.locator('#view-editor').waitFor();
 };
 const count = (page, state) => page.locator(`#count-${state}`).textContent().then(Number);
@@ -88,6 +88,15 @@ try {
     assert.equal(page.url(), app.adminUrl);
     assert.equal(await count(page, 'published'), 2);
     await page.locator('#deploy', { hasText: '成功' }).waitFor();
+  });
+
+  await step('an article title opens its editor', async () => {
+    const title = await page.locator('#articles li strong').first().textContent();
+    await page.locator('#articles li strong button').first().click();
+    await page.locator('#view-editor').waitFor();
+    assert.equal(await page.inputValue('#f-title'), title);
+    await page.click('[data-nav="list"]');
+    await page.locator('#view-list').waitFor();
   });
 
   await step('new article: Japanese text, live preview, no script execution', async () => {

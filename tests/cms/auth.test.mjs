@@ -122,3 +122,12 @@ test('missing configuration fails closed without leaking values', async () => {
   assert.equal(response.status, 500);
   assert.ok(!(await response.text()).includes('client-secret'));
 });
+
+test('sign-in endpoints are rate limited per client', async () => {
+  const { worker } = make();
+  let calls = 0;
+  const env = { ...TEST_ENV, AUTH_LIMITER: { limit: async ({ key }) => ({ success: key === '203.0.113.9' && ++calls <= 1 }) } };
+  const get = () => worker.fetch(new Request(`${API}/auth/login?challenge=${'a'.repeat(43)}`, { headers: { 'CF-Connecting-IP': '203.0.113.9' } }), env);
+  assert.equal((await get()).status, 302);
+  assert.equal((await get()).status, 429);
+});

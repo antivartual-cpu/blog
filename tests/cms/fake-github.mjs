@@ -2,8 +2,12 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const OWNER_ID = 269621459;
+// A frozen copy of real content. Tests must not read the live articles: they
+// change with every CMS save, and the tests run before every deployment.
+export const FIXTURE = fileURLToPath(new URL('../fixtures/site', import.meta.url));
 export const blobSha = bytes => crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 
 export function loadRepo(root) {

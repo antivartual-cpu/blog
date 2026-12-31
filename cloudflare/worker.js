@@ -70,8 +70,13 @@ export function createWorker({ fetch: fetchImpl = (...args) => fetch(...args), n
         redirect_uri: `${url.origin}/auth/callback`,
       }),
     });
-    const token = (await response.json().catch(() => ({}))).access_token;
-    if (!token) return fail('oauth');
+    const exchanged = await response.json().catch(() => ({}));
+    const token = exchanged.access_token;
+    if (!token) {
+      // GitHub's error code only (e.g. incorrect_client_credentials); no secrets.
+      console.warn(`OAuth token exchange failed: ${response.status} ${String(exchanged.error || 'no error code').slice(0, 60)}`);
+      return fail('oauth');
+    }
     if (!isOwner(cfg, await github(cfg, token).user())) {
       await revoke(cfg, token);
       return fail('forbidden');
@@ -166,6 +171,11 @@ export function createWorker({ fetch: fetchImpl = (...args) => fetch(...args), n
       });
       try {
         const cfg = config(env);
+        // Sign-in endpoints are reachable without a session: cap them per client.
+        if (url.pathname.startsWith('/auth/') && env.AUTH_LIMITER && request.method !== 'OPTIONS') {
+          const { success } = await env.AUTH_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+          if (!success) return json({ error: '試行回数が多すぎます。1分ほど待ってください。', code: 'rate_limited' }, 429);
+        }
         if (request.method === 'GET' && url.pathname === '/auth/login') return await login(url, cfg);
         if (request.method === 'GET' && url.pathname === '/auth/callback') return await callback(request, url, cfg);
         const isApi = url.pathname.startsWith('/api/') || url.pathname === '/auth/exchange';
