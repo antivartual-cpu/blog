@@ -1,12 +1,12 @@
 // Real browser visits only. Never POST to the analytics endpoint directly.
 const { chromium, firefox, webkit } = require('playwright');
 const fs = require('node:fs');
-const production = 'https://antivartual-cpu.github.io/blog/';
+const production = 'https://antivirtual-dev.github.io/blog/';
 const report = [];
 const kind = url => {
   const { hostname, pathname } = new URL(url);
   if (hostname === 'static.cloudflareinsights.com' && pathname.endsWith('/beacon.min.js')) return 'beacon';
-  if ((hostname === 'cloudflareinsights.com' || hostname === 'antivartual-cpu.github.io') &&
+  if ((hostname === 'cloudflareinsights.com' || hostname === 'antivirtual-dev.github.io') &&
       pathname.replace(/\/$/, '').endsWith('/cdn-cgi/rum')) return 'rum';
   return '';
 };

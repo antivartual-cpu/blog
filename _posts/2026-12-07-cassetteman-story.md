@@ -29,7 +29,7 @@ translation_files:
   vi: /assets/i18n/vi/posts/cassetteman-story.json
   id: /assets/i18n/id/posts/cassetteman-story.json
 discussion_term: /blog/articles/2026/12/07/cassetteman-story-en/
-archived_discussion_url: https://github.com/antivartual-cpu/blog/discussions?discussions_q=%2Fblog%2Farticles%2F2026%2F12%2F07%2Fcassetteman-story-ja%2F
+archived_discussion_url: https://github.com/antivirtual-dev/blog/discussions?discussions_q=%2Fblog%2Farticles%2F2026%2F12%2F07%2Fcassetteman-story-ja%2F
 translation_version: 1
 translation_source_sha256: ef7a4ca449034ab5ddefafeefd5e70113302e8c1a09f0d93c0d2264129ab6775
 ---

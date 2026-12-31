@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 from urllib.request import urlopen
 
-ORIGIN = "https://antivartual-cpu.github.io/blog/"
+ORIGIN = "https://antivirtual-dev.github.io/blog/"
 BEACON = "https://static.cloudflareinsights.com/beacon.min.js"
 
 class Page(HTMLParser):
