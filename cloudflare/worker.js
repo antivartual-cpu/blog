@@ -70,8 +70,13 @@ export function createWorker({ fetch: fetchImpl = (...args) => fetch(...args), n
         redirect_uri: `${url.origin}/auth/callback`,
       }),
     });
-    const token = (await response.json().catch(() => ({}))).access_token;
-    if (!token) return fail('oauth');
+    const exchanged = await response.json().catch(() => ({}));
+    const token = exchanged.access_token;
+    if (!token) {
+      // GitHub's error code only (e.g. incorrect_client_credentials); no secrets.
+      console.warn(`OAuth token exchange failed: ${response.status} ${String(exchanged.error || 'no error code').slice(0, 60)}`);
+      return fail('oauth');
+    }
     if (!isOwner(cfg, await github(cfg, token).user())) {
       await revoke(cfg, token);
       return fail('forbidden');
