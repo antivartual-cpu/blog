@@ -23,7 +23,7 @@ class Page(HTMLParser):
         if tag == "script" and "data-cf-beacon" in attrs:
             self.beacons.append(attrs)
 
-url = "https://antivartual-cpu.github.io/blog/posts/cassetteman-story/"
+url = "https://antivirtual-dev.github.io/blog/posts/cassetteman-story/"
 for path in root.rglob("*.html"):
     page = Page(path)
     legacy = path.relative_to(root).parts[0] == "articles"
