@@ -88,8 +88,8 @@ jobs:
           test -f _site/sitemap.xml
           test -f _site/admin/index.html
           test -f _site/admin/cms.js
-          test -f _site/admin/vendor/marked.js
-          test -f _site/admin/vendor/purify.js
+          test -f _site/admin/lib/marked.js
+          test -f _site/admin/lib/purify.js
           if grep -q '/blog/admin' _site/sitemap.xml; then
             echo "::error::admin pages must not be listed in the sitemap"; exit 1
           fi

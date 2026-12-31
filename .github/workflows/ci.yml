@@ -30,8 +30,8 @@ jobs:
           node scripts/prepare-scheduled.mjs --source . --dest _build_src
           BUNDLE_GEMFILE="$PWD/Gemfile" JEKYLL_ENV=production bundle exec jekyll build --source _build_src --destination _site
           test -f _site/admin/index.html
-          test -f _site/admin/vendor/marked.js
-          test -f _site/admin/vendor/purify.js
+          test -f _site/admin/lib/marked.js
+          test -f _site/admin/lib/purify.js
           ! grep -q '/blog/admin' _site/sitemap.xml
           test ! -e _site/cloudflare
           test ! -e _site/node_modules
