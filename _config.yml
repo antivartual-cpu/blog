@@ -26,3 +26,5 @@ exclude:
 - ".bundle"
 - Gemfile
 - Gemfile.lock
+- cloudflare
+- wrangler.toml
